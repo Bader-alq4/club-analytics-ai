@@ -1,0 +1,180 @@
+/* Design tokens. Neutral grays with one blue accent; every color has one meaning.
+   Light and dark follow the system setting. */
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces */
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --surface-2: #f0f2f5;
+  --border: #e2e5ea;
+  --border-strong: #cdd2d9;
+
+  /* Text */
+  --text-h: #141820;
+  --text: #555e6b;
+  --text-faint: #6a7381;
+
+  /* Accent: actions, links, current selection. Never decoration. */
+  --accent: #2456c4;
+  --accent-hover: #1c46a3;
+  --accent-bg: #eaf0fb;
+  --on-accent: #ffffff;
+  --focus: #2456c4;
+
+  /* States */
+  --up: #12734b;
+  --down: #b42318;
+  --warning: #9a4a06;
+  --warning-bg: #fef6e6;
+  --warning-border: #f0c070;
+  --success: #12734b;
+  --danger-bg: #fdf0ef;
+  --danger-border: #f2b8b2;
+
+  /* Player-flow categories (bars and legends). One meaning per color, everywhere. */
+  --c-back: #2f6fdf;      /* returning / re-registered: came back */
+  --c-new: #14958c;       /* new this season */
+  --c-aged: #c4851a;      /* aged out */
+  --c-gone: #8b94a2;      /* did not re-register: neutral, not a judgment */
+  --c-pending: #c9ced6;   /* awaiting review */
+
+  --skeleton: #e7eaee;
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --radius: 10px;
+  --radius-sm: 6px;
+
+  font: 15px/1.5 var(--sans);
+  color: var(--text-h);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1014;
+    --surface: #161920;
+    --surface-2: #1d2129;
+    --border: #262b34;
+    --border-strong: #343a45;
+
+    --text-h: #eef1f5;
+    --text: #a3acb8;
+    --text-faint: #8a93a0;
+
+    --accent: #82aaff;
+    --accent-hover: #a3c0ff;
+    --accent-bg: rgba(130, 170, 255, 0.12);
+    --on-accent: #0e1014;
+    --focus: #82aaff;
+
+    --up: #52c48e;
+    --down: #f2786d;
+    --warning: #f2b54a;
+    --warning-bg: rgba(242, 181, 74, 0.09);
+    --warning-border: rgba(242, 181, 74, 0.45);
+    --success: #52c48e;
+    --danger-bg: rgba(242, 120, 109, 0.09);
+    --danger-border: rgba(242, 120, 109, 0.45);
+
+    --c-back: #5b92f2;
+    --c-new: #2db3a8;
+    --c-aged: #dba246;
+    --c-gone: #6c7584;
+    --c-pending: #3b414c;
+
+    --skeleton: #222731;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--text-h);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: 16px;
+  line-height: 1.3;
+  font-weight: 620;
+}
+
+h3 {
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--text);
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.9em;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--text-h);
+}
+
+::selection {
+  background: var(--accent-bg);
+  color: var(--text-h);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.icon {
+  flex: none;
+  vertical-align: -0.125em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

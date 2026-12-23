@@ -1,0 +1,10 @@
+Registration ID,Status,Date,Participant,Participant Group,Order Number,Order Balance,Payment Status,Roster Status,Waitlist Status
+R-1001,Complete,01/15/2025,Jordan Smith,U15 Boys,O-5001,0.00,Paid,Active,No
+R-1002,Complete,01/16/2025,  alex   lee ,U15 Boys,O-5002,25.00,Partial,Active,No
+R-1003,Complete,01/17/2025,Taylor Brown,U17 Girls,O-5003,0.00,Paid,Active,No
+R-1004,Incomplete,01/18/2025,Casey Davis,U17 Boys,O-5004,50.00,Unpaid,Pending,No
+R-1005,Complete,01/19/2025,Jamie Wilson,U18 Boys,O-5005,0.00,Paid,Active,Yes
+R-1006,Complete,01/20/2025,Morgan White,U9 Boys,O-5006,0.00,Paid,Active,No
+R-1007,Complete,13/40/2025,Riley Green,U15 Boys,O-5007,0.00,Paid,Active,No
+R-1008,Complete,01/22/2025,Jordan Smith,U17 Boys,O-5008,0.00,Paid,Active,No
+R-1009,Complete,01/23/2025,,U15 Boys,O-5009,0.00,Paid,Active,No

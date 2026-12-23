@@ -1,0 +1,3 @@
+Registration ID,Status,Date,Participant,Participant Group,Registrant,Registrant Email,Order Number,Order Balance,Payment Status,Roster Status,Waitlist Status,Birthdate,Guardian Email
+R-3001,Complete,03/01/2025,Casey Nguyen,U16 Boys,Pat Nguyen,pat.nguyen@example.com,O-7001,0.00,Paid,Active,No,01/01/2010,pat.nguyen@example.com
+R-3002,Complete,03/02/2025,Robin Kessler,U17 Girls,Terry Kessler,terry.kessler@example.com,O-7002,0.00,Paid,Active,No,02/02/2009,terry.kessler@example.com
