@@ -39,7 +39,7 @@ function SignIn({ interrupted }: { interrupted: boolean }) {
       <div className="signin-card">
         <div className="brand brand-large">
           <LogoMark />
-          <span>Next Up Intelligence</span>
+          <span>Club Analytics AI</span>
         </div>
         <p className="signin-lede">
           Enrollment and returning-player numbers for club leadership, built from TeamSnap
@@ -162,7 +162,7 @@ function App() {
         <div className="app-header-inner">
           <div className="brand">
             <LogoMark />
-            <span>Next Up Intelligence</span>
+            <span>Club Analytics AI</span>
           </div>
 
           <nav className="tabs" aria-label="Sections">
