@@ -87,6 +87,34 @@ def test_a_stored_birthdate_is_never_overwritten(db_session, sample_csv_path, tm
     assert not any("Smith" in w or "Lee" in w for w in report.warnings)  # no names in warnings
 
 
+def test_two_different_people_sharing_a_name_in_one_file_are_not_merged(db_session, tmp_path):
+    """Two rows in the same file, same cleaned name, different birthdates: two different
+    kids who happen to share a name, not one kid registered twice."""
+    csv_path = tmp_path / "shared_name.csv"
+    csv_path.write_text(
+        "Registration ID,Status,Date,Participant,Participant Group,Order Number,"
+        "Order Balance,Payment Status,Roster Status,Waitlist Status,Birthdate\n"
+        "R-1,Complete,01/01/2025,Jordan Smith,U15 Boys,O-1,0.00,Paid,Active,No,01/01/2010\n"
+        "R-2,Complete,01/01/2025,Jordan Smith,U15 Boys,O-2,0.00,Paid,Active,No,06/15/2011\n"
+    )
+
+    report = _import(db_session, csv_path)
+
+    assert report.added == 2
+    identities = db_session.query(ParticipantIdentity).filter_by(full_name_clean="Jordan Smith").all()
+    assert len(identities) == 2
+    assert {i.birthdate for i in identities} == {date(2010, 1, 1), date(2011, 6, 15)}
+    assert not any("duplicate participant" in w for w in report.warnings)
+    assert any("different person, not a duplicate" in w for w in report.warnings)
+    assert not any("Smith" in w for w in report.warnings)  # no names in warnings
+
+    from app.enrollment import enrolled_registrations
+    from app.models import Season
+
+    season = db_session.query(Season).filter_by(name="Spring 2025").one()
+    assert len(enrolled_registrations(db_session, season)) == 2
+
+
 def test_reimporting_the_same_file_gives_the_same_warnings(db_session, sample_csv_path):
     first = _import(db_session, sample_csv_path)
     second = _import(db_session, sample_csv_path)

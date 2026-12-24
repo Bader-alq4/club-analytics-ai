@@ -21,6 +21,12 @@ Design notes (documented here since the spec leaves these underspecified):
   file under more than one Registration ID ("duplicate person in season" per the
   counting rules). The duplicate check looks only at this file, so re-importing the
   same file reports exactly the same warnings as the first import.
+- Name matching only merges two rows into one person when nothing rules that out. A row
+  whose birthdate disagrees with a name already stored from an earlier import is still
+  kept as that same person (the stored birthdate is never overwritten; see above). But
+  two rows in the *same* file sharing a cleaned name with different birthdates are two
+  different people, not one: each gets its own participant, with a warning explaining
+  why, instead of silently merging and undercounting enrollment by one.
 - Re-running the same file is idempotent: a row whose values are unchanged from what's
   already stored counts as "skipped", not "updated" or "added".
 - Everything in one run commits or rolls back together (via `import_file`); `run_import`
@@ -163,7 +169,10 @@ def run_import(db: Session, file_path: str, *, season_type: str, season_year: in
         .filter(Registration.season_id == season.id)
         .all()
     )
-    name_to_participant = {i.full_name_clean.lower(): i.participant_id for i in existing_identities}
+    pre_existing_ids = {i.participant_id for i in existing_identities}
+    name_to_participants: dict[str, list[int]] = {}
+    for i in existing_identities:
+        name_to_participants.setdefault(i.full_name_clean.lower(), []).append(i.participant_id)
     identities = {i.participant_id: i for i in existing_identities}
     registration_ids_in_file: dict[int, set[str]] = {}
 
@@ -192,18 +201,45 @@ def run_import(db: Session, file_path: str, *, season_type: str, season_year: in
 
         name_key = name.lower()
         birthdate = parse_date(row.get("Birthdate") or "")
-        if name_key in name_to_participant:
-            participant_id = name_to_participant[name_key]
+
+        # Look for a candidate under this name that this row's birthdate doesn't rule
+        # out. A conflict against a pre-existing (earlier import) identity still counts
+        # as the same person, history wins. A conflict against someone new-this-file is
+        # a different person sharing a name, not a match.
+        compatible_id = None
+        conflicting_pre_existing_id = None
+        conflict_within_file = False
+        for candidate_id in name_to_participants.get(name_key, []):
+            candidate = identities[candidate_id]
+            if candidate.birthdate is not None and birthdate is not None and candidate.birthdate != birthdate:
+                if candidate_id in pre_existing_ids:
+                    conflicting_pre_existing_id = conflicting_pre_existing_id or candidate_id
+                else:
+                    conflict_within_file = True
+                continue
+            compatible_id = candidate_id
+            break
+
+        if compatible_id is not None:
+            participant_id = compatible_id
             identity = identities[participant_id]
             if identity.birthdate is None and birthdate is not None:
                 identity.birthdate = birthdate
                 report.birthdates_added += 1
-            elif identity.birthdate is not None and birthdate is not None and identity.birthdate != birthdate:
-                report.warnings.append(
-                    f"row {i}: birthdate differs from the one already on file "
-                    f"(registration {reg_id}); kept the existing one"
-                )
+        elif conflicting_pre_existing_id is not None:
+            participant_id = conflicting_pre_existing_id
+            identity = identities[participant_id]
+            report.warnings.append(
+                f"row {i}: birthdate differs from the one already on file "
+                f"(registration {reg_id}); kept the existing one"
+            )
         else:
+            if conflict_within_file:
+                report.warnings.append(
+                    f"row {i}: another registration under this name in this file has a "
+                    f"different birthdate (registration {reg_id}); counted as a different "
+                    f"person, not a duplicate"
+                )
             participant = Participant()
             db.add(participant)
             db.flush()
@@ -214,7 +250,7 @@ def run_import(db: Session, file_path: str, *, season_type: str, season_year: in
                 birthdate=birthdate,
             )
             db.add(identity)
-            name_to_participant[name_key] = participant.id
+            name_to_participants.setdefault(name_key, []).append(participant.id)
             identities[participant.id] = identity
             participant_id = participant.id
 
