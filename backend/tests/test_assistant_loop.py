@@ -100,8 +100,8 @@ def answer(facts=(), explanations=(), limitations=(), actions=(), could_not_answ
     )
 
 
-def fact(statement, value, call_id):
-    return {"statement": statement, "value": value, "source_call_id": call_id}
+def fact(statement, value, call_id, label=None):
+    return {"statement": statement, "value": value, "label": label, "source_call_id": call_id}
 
 
 @pytest.fixture()

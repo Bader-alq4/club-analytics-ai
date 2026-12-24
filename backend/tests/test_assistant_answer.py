@@ -32,6 +32,10 @@ COMPARISON = ToolResult(
         "comparable_season": "Spring 2025",
         "comparable_season_as_of": "2026-11-07T22:05:00",
         "totals": {"label": "Enrolled", "prior": 60, "current": 54, "change": -6, "change_pct": -10.0},
+        "genders": [
+            {"label": "Boys", "prior": 29, "current": 28, "change": -1, "change_pct": -3.4},
+            {"label": "Girls", "prior": 26, "current": 25, "change": -1, "change_pct": -3.8},
+        ],
     },
 )
 FAILED = ToolError(tool="get_enrollment_summary", error="unknown_season", message="No season")
@@ -48,8 +52,8 @@ def answer(facts=(), explanations=(), limitations=(), actions=(), could_not_answ
     )
 
 
-def fact(statement, value, call_id="call_1"):
-    return Fact(statement=statement, value=value, source_call_id=call_id)
+def fact(statement, value, call_id="call_1", label=None):
+    return Fact(statement=statement, value=value, label=label, source_call_id=call_id)
 
 
 def assert_rejected(checked):
@@ -138,6 +142,54 @@ def test_em_dashes_are_removed_from_everything_shown():
     )
     assert checked.answer.facts[0].statement == "Spring 2026, 54 players."
     assert checked.answer.possible_explanations == ["Possibly timing, registration opened later."]
+
+
+# A fact's label pins its value to one specific item, not the whole tool result
+
+
+def test_a_fact_with_a_label_is_checked_against_just_that_items_numbers():
+    checked = check_answer(
+        answer(facts=[fact("Boys were 28 in Spring 2026.", 28, "call_2", label="Boys")]),
+        RESULTS,
+    )
+    assert checked.verified is True
+
+
+def test_a_label_cannot_borrow_another_labels_number():
+    # 25 is real (Girls' current), but the fact claims it for Boys.
+    assert_rejected(
+        check_answer(
+            answer(facts=[fact("Boys were 25 in Spring 2026.", 25, "call_2", label="Boys")]),
+            RESULTS,
+        )
+    )
+
+
+def test_a_label_cannot_borrow_a_different_divisions_number():
+    # 13 is real (U17 Girls), but the fact claims it for U15 Boys, whose real count is 18.
+    assert_rejected(
+        check_answer(
+            answer(facts=[fact("U15 Boys had 13 players.", 13, "call_1", label="U15 Boys")]),
+            RESULTS,
+        )
+    )
+
+
+def test_a_label_matching_its_own_division_passes():
+    checked = check_answer(
+        answer(facts=[fact("U17 Girls had 13 players.", 13, "call_1", label="U17 Girls")]),
+        RESULTS,
+    )
+    assert checked.verified is True
+
+
+def test_a_label_that_does_not_exist_is_rejected():
+    assert_rejected(
+        check_answer(
+            answer(facts=[fact("U99 Boys had 5 players.", 5, "call_1", label="U99 Boys")]),
+            RESULTS,
+        )
+    )
 
 
 # Answers that are replaced

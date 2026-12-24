@@ -31,7 +31,11 @@ earlier to compare with, or matches are awaiting review.
 
 Answer format
 - facts: what the tool results say. Each has a statement, the value it states (or null \
-if the statement has no number), and the source call_id.
+if the statement has no number), the source call_id, and a label. Give the label exactly \
+as the tool result wrote it (a division, a gender such as "Boys" or "Girls", a season \
+such as "Fall 2025") whenever the value is one item in a breakdown of several. Leave \
+label null for a plain overall total such as total_enrolled or retention_rate, where \
+there is only one such number.
 - possible_explanations: only possible reasons behind the numbers (why something \
 went up, down, or stayed the same), always worded as possibilities ("may", "could"), \
 never as fact. No numbers that are not in the tool results. When you can't answer, \

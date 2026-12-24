@@ -45,8 +45,8 @@ def answer_json(facts=(), explanations=(), limitations=(), could_not_answer=None
     )
 
 
-def fact(statement, value, call_id="c1"):
-    return {"statement": statement, "value": value, "source_call_id": call_id}
+def fact(statement, value, call_id="c1", label=None):
+    return {"statement": statement, "value": value, "label": label, "source_call_id": call_id}
 
 
 def enrollment_model(make):

@@ -6,6 +6,12 @@ the same turn:
 
 - A fact must point at a successful tool call from this turn, and its `value` must be a
   number that call actually returned.
+- A fact about one named item in a breakdown (a division, Boys or Girls, a specific
+  season in a list) must give that item's `label`. The value is then checked against
+  only that item's own numbers, not the whole tool result, so a fact can't claim one
+  division's or gender's number while citing another's label (Boys' count standing in
+  for Girls', say). `label` is left null for a plain overall total with nothing to
+  mislabel.
 - Every number written anywhere in the text (facts, explanations, limitations, actions)
   must appear in this turn's tool results. "U15" and season names are allowed because
   they come from the results too, and any season name ("Summer 2025") is a label,
@@ -46,6 +52,8 @@ class _Strict(BaseModel):
 class Fact(_Strict):
     statement: str
     value: float | None  # the number this fact states, copied exactly from the tool result
+    label: str | None  # which division/gender/season this value is about, if the tool
+    # result breaks numbers down by label; null for a plain overall total
     source_call_id: str  # the tool call the number came from
 
 
@@ -133,6 +141,31 @@ def _is_known(number: float, known: set[float]) -> bool:
     return any(abs(number - k) <= _TOLERANCE for k in known)
 
 
+def _scope_by_label(data, label: str) -> set[float] | None:
+    """The numbers belonging to just the one item named `label` inside a tool result,
+    wherever it sits: a `{label: value}` entry's own value, or a dict (in a list, or
+    nested) whose own "label" or "season" field equals it. None if `label` isn't found
+    anywhere, so a fact can't point at a division or season that doesn't exist."""
+    if isinstance(data, dict):
+        value = data.get(label)
+        if isinstance(value, int | float) and not isinstance(value, bool):
+            return {float(value)}
+        if data.get("label") == label or data.get("season") == label:
+            return _numbers_in_data(data, include_text=False)
+        for item in data.values():
+            found = _scope_by_label(item, label)
+            if found is not None:
+                return found
+        return None
+    if isinstance(data, list):
+        for item in data:
+            found = _scope_by_label(item, label)
+            if found is not None:
+                return found
+        return None
+    return None
+
+
 def _clean(text: str) -> str:
     """House style: no em dashes on screen, even if the model writes one."""
     return re.sub(r"\s*\u2014\s*", ", ", text).strip()
@@ -181,9 +214,21 @@ def check_answer(
             problems.append(f"fact cites {fact.source_call_id!r}, which is not a successful call")
             continue
         if fact.value is not None:
-            own = _with_magnitudes(_numbers_in_data(source.data, include_text=False))
-            if not _is_known(fact.value, own):
-                problems.append(f"fact value {fact.value} is not in {source.tool} for {source.season}")
+            if fact.label is not None:
+                scoped = _scope_by_label(source.data, fact.label)
+                if scoped is None:
+                    problems.append(
+                        f"fact label {fact.label!r} was not found in {source.tool} for {source.season}"
+                    )
+                elif not _is_known(fact.value, _with_magnitudes(scoped)):
+                    problems.append(
+                        f"fact value {fact.value} does not match {fact.label!r} "
+                        f"in {source.tool} for {source.season}"
+                    )
+            else:
+                own = _with_magnitudes(_numbers_in_data(source.data, include_text=False))
+                if not _is_known(fact.value, own):
+                    problems.append(f"fact value {fact.value} is not in {source.tool} for {source.season}")
         shown_facts.append(
             ShownFact(
                 statement=_clean(fact.statement),
