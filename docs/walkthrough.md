@@ -62,7 +62,7 @@ before upload whether this creates something new.
 
 ![Import complete](screenshots/import-complete.jpg)
 
-The result after a real import: rows added/updated, birthdates backfilled, cross-season
+The result after an import: rows added/updated, birthdates backfilled, cross-season
 matching re-run, and any warnings worth a look, here, a genuine duplicate-participant
 warning the importer caught on its own.
 
@@ -70,8 +70,8 @@ warning the importer caught on its own.
 
 ![A verified answer with sources](screenshots/ask-verified-answer.jpg)
 
-A real question answered by the real assistant, each fact traced back to the tool and
-season it came from. Every number shown here passed a verification check before being
+A question answered by the assistant, each fact traced back to the tool and season it
+came from. Every number shown here passed a verification check before being
 displayed; an answer that fails verification is never shown at all.
 
 ![Explanations and recommended actions](screenshots/ask-explanations-actions.jpg)

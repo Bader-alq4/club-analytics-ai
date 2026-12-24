@@ -10,9 +10,6 @@ assistant. It turns a club's TeamSnap registration exports into numbers leadersh
 trust: how many players are enrolled, how that compares with last year, and who came
 back, who's new, who aged out, and who didn't re-register.
 
-Everything here runs on made-up sample data; no real player, parent, or club ever
-appears in this repository.
-
 Built as a full-stack app: **Python / FastAPI / PostgreSQL** on the backend, **React /
 TypeScript / Vite** on the frontend, invite-only **Google sign-in**, and CI on **GitHub
 Actions**.
@@ -54,9 +51,11 @@ More in [docs/walkthrough.md](docs/walkthrough.md), captioned, covering every sc
 | ![Dashboard headline numbers](docs/screenshots/dashboard-headline.jpg) | ![Division comparison](docs/screenshots/comparison-divisions.jpg) |
 | Headline numbers for the latest season | Year-over-year comparison by division |
 | ![Returning players breakdown](docs/screenshots/returning-breakdown-awaiting-review.jpg) | ![Import complete](docs/screenshots/import-complete.jpg) |
-| Returning, aged out, re-registered | A season imported, with its real warnings |
-| ![A verified Ask answer](docs/screenshots/ask-verified-answer.jpg) | |
-| The assistant answering with sources, every number checked before it's shown | |
+| Returning, aged out, re-registered | An imported season, with its warnings |
+
+![A verified Ask answer](docs/screenshots/ask-verified-answer.jpg)
+
+The assistant answering with sources, every number checked before it's shown
 
 ## Results
 
@@ -82,7 +81,7 @@ everything else uses an anonymous ID. The dashboard shows totals, with names ava
 only on request for three follow-up lists. The assistant never sees names or birthdates:
 its functions can't read them, and tests check every request sent to the model. This
 public repository takes that further: it ships only invented sample data, and nothing
-that touches a real club's exports is included.
+that touches a club's exports is included.
 
 ## Running it
 
@@ -118,8 +117,8 @@ cases, in [sample_data/README.md](sample_data/README.md).
 
 ### Setting up your own Google sign-in
 
-There's no login bypass here: signing in goes through a real Google OAuth app, which
-means you need one of your own.
+There's no login bypass here: signing in goes through Google's OAuth flow, which
+means you need an OAuth app of your own.
 
 1. In the [Google Cloud Console](https://console.cloud.google.com/), create a project
    (or use an existing one), then go to **APIs & Services → OAuth consent screen**.
